@@ -1,7 +1,7 @@
 const appReleases = "https://github.com/Mohan-gtihub/quoril/releases/download";
 const fallback = {
   version: "1.1.11",
-  href: "https://github.com/Mohan-gtihub/qouril-website/releases/download/windows-preview-1.1.11/Quoril-Setup-1.1.11-Workspace-Preview.exe",
+  href: `${appReleases}/v1.1.11/Quoril-Setup-1.1.11.exe`,
   preview: true,
 };
 
