@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 const windowsInstaller =
-  "https://github.com/Mohan-gtihub/qouril-website/releases/download/windows-preview-1.1.10/Quoril-Setup-1.1.10-Workspace-Preview.exe";
+  "https://github.com/Mohan-gtihub/qouril-website/releases/download/windows-preview-1.1.11/Quoril-Setup-1.1.11-Workspace-Preview.exe";
 
 /* ── monochrome OS glyphs ─────────────────────────────────── */
 
@@ -142,7 +142,7 @@ export default function DownloadPage() {
                       <>
                         <Button href={p.href}>Download Windows preview</Button>
                         <p className="mt-3 text-sm text-ink-muted">
-                          Version 1.1.10 · Unsigned installer
+                          Version 1.1.11 · Unsigned installer
                         </p>
                       </>
                     ) : (
