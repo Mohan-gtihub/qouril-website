@@ -5,7 +5,7 @@ import {
   Tile,
   TileIcon,
   ACCENTS,
-  Badge,
+  Button,
 } from "@/components/ui";
 import Reveal from "@/components/Reveal";
 import Waitlist from "@/components/Waitlist";
@@ -14,8 +14,11 @@ import { IconCheck } from "@/components/icons";
 export const metadata: Metadata = {
   title: "Download — Quoril for desktop",
   description:
-    "Native Quoril apps for macOS, Windows and Linux. Join the waitlist to get your download link at launch.",
+    "Download the Quoril Windows preview or open Quoril in your browser.",
 };
+
+const windowsInstaller =
+  "https://github.com/Mohan-gtihub/qouril-website/releases/download/windows-preview-1.1.8/Quoril-Setup-1.1.8-Workspace-RC.exe";
 
 /* ── monochrome OS glyphs ─────────────────────────────────── */
 
@@ -55,6 +58,7 @@ const PLATFORMS = [
     glyph: <GlyphWindows />,
     file: ".exe installer",
     req: "Windows 10 / 11 · 64-bit",
+    href: windowsInstaller,
   },
   {
     name: "Linux",
@@ -102,14 +106,15 @@ export default function DownloadPage() {
       <section className="pt-[130px]">
         <Container>
           <Reveal className="mx-auto flex max-w-[760px] flex-col items-center text-center">
-            {/* <Badge>Coming Q3 2026</Badge> */}
             <h1 className="mt-6 font-heading text-[clamp(36px,6vw,64px)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink">
               Quoril for desktop.
             </h1>
             <p className="mt-5 max-w-[560px] text-[18px] leading-relaxed text-ink-muted">
-              Native apps for macOS, Windows and Linux. Join the waitlist to get
-              your download link at launch.
+              Try Quoril on Windows or open the web app on any supported browser.
             </p>
+            <Button href="https://app.quoril.in/" variant="secondary" className="mt-6">
+              Open web app
+            </Button>
           </Reveal>
         </Container>
       </section>
@@ -133,12 +138,16 @@ export default function DownloadPage() {
                     {p.req}
                   </p>
                   <div className="mt-auto pt-6">
-                    <span
-                      aria-disabled="true"
-                      className="inline-flex select-none items-center gap-2 rounded-pill border border-line-strong bg-sunken px-5 py-3 text-[14.5px] font-semibold text-ink-faint"
-                    >
-                      Available at launch
-                    </span>
+                    {p.href ? (
+                      <>
+                        <Button href={p.href}>Download Windows preview</Button>
+                        <p className="mt-3 text-sm text-ink-muted">
+                          Version 1.1.8 · Unsigned installer
+                        </p>
+                      </>
+                    ) : (
+                      <span className="text-sm text-ink-muted">Join the waitlist below</span>
+                    )}
                   </div>
                 </Tile>
               </Reveal>
@@ -185,9 +194,6 @@ export default function DownloadPage() {
                   <h3 className="font-heading text-[20px] font-semibold tracking-[-0.02em] text-ink">
                     System requirements
                   </h3>
-                  <span className="mono rounded-pill border border-line bg-sunken px-3 py-1.5 text-[12px] text-ink-faint">
-                    Electron 28
-                  </span>
                 </div>
                 <dl className="divide-y divide-line">
                   {SPECS.map((s) => (
@@ -212,9 +218,8 @@ export default function DownloadPage() {
       <section className="py-16 sm:py-24">
         <Container>
           <SectionHead
-            eyebrow="Almost there"
-            title="Get notified at launch"
-            sub="We'll email your download link the moment Quoril ships. One message — no spam."
+            title="Get notified about macOS and Linux"
+            sub="Join the waitlist for desktop release updates."
           />
           <div className="mx-auto max-w-[560px]">
             <Reveal>
