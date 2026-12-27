@@ -248,7 +248,7 @@ function initials(email: string | null): string {
 
 /* ─────────────────────── Dashboard ─────────────────────── */
 
-const NAV: { id: Tab; label: string; icon: (p: IconProps) => JSX.Element }[] = [
+const NAV: { id: Tab; label: string; icon: (p: IconProps) => React.JSX.Element }[] = [
   { id: "overview", label: "Overview", icon: IconOverview },
   { id: "waitlist", label: "Waitlist", icon: IconList },
   { id: "visitors", label: "Visitors", icon: IconUsers },
@@ -373,7 +373,7 @@ function StatCard({
   value: string | number;
   hint?: string;
   accent?: keyof typeof ACCENTS | string;
-  icon?: JSX.Element;
+  icon?: React.JSX.Element;
   dot?: keyof typeof DOTS | string;
 }) {
   return (

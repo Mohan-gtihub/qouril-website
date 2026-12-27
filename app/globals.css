@@ -89,3 +89,9 @@ body {
     scroll-behavior: auto;
   }
 }
+
+html {
+  --font-inter: var(--font-quoril);
+  --font-poppins: var(--font-quoril);
+  --font-handwriting: cursive;
+}

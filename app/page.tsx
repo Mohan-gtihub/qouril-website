@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
 import Waitlist from "@/components/Waitlist";
-import AppMockup from "@/components/AppMockup";
+import HeroShowcase from "@/components/HeroShowcase";
 import FocusPill from "@/components/FocusPill";
 import { Heatmap, Ring, Donut, CategoryBars, FOCUS, BREAK, WELLBEING } from "@/components/Charts";
 
@@ -27,47 +27,39 @@ import {
   IconArrow,
 } from "@/components/icons";
 
+const webAppUrl = (() => {
+  try {
+    const url = new URL(process.env.NEXT_PUBLIC_QUORIL_APP_URL ?? "https://app.quoril.in");
+    return url.protocol === "https:" ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+})();
+
 export default function Home() {
   return (
     <>
       {/* ───────── HERO ───────── */}
-      <header className="dotgrid relative overflow-hidden px-5 pb-14 pt-[120px] text-center sm:px-6 sm:pb-16 sm:pt-[150px]">
-        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-gradient-to-b from-paper to-transparent" />
-        {/* <Reveal>
-          <Badge>Offline-first · Local + cloud sync · Coming Q3 2026</Badge>
-        </Reveal> */}
-
-        <Reveal delay={0.05}>
-          <h1 className="mx-auto mt-7 max-w-[15ch] font-heading text-[clamp(40px,6.6vw,80px)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink">
-            The productivity OS for deep work.
+      <header className="relative isolate overflow-hidden pb-12 pt-32 text-center sm:pb-16 sm:pt-36 lg:pb-20">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(ellipse_at_50%_6%,rgba(96,128,223,.12),transparent_65%)]" />
+        <Container className="relative">
+          <h1 className="mx-auto max-w-[16ch] text-balance font-heading text-[clamp(44px,7vw,85px)] font-semibold leading-[1.02] tracking-[-0.055em] text-ink">
+            Plan the work.
+            <span className="block text-accent">Make time for it.</span>
           </h1>
-        </Reveal>
-
-        <Reveal delay={0.1}>
-          <p className="mx-auto mt-6 max-w-[600px] text-[clamp(16px,2vw,20px)] leading-relaxed text-ink-muted">
-            Quoril unifies tasks, focus tracking, app analytics and digital
-            wellbeing into one native desktop command center. Built for people
-            who ship.
+          <p className="mx-auto mt-5 max-w-[550px] text-pretty text-[clamp(16px,1.8vw,20px)] leading-relaxed text-ink-muted">
+            Organize your tasks, start a focus session from your plan, and see how you spent your time.
           </p>
-        </Reveal>
-
-        <Reveal delay={0.12}>
-          <p className="mt-5 font-hand text-[clamp(20px,2.6vw,26px)] text-ink-faint">
-            one quiet window for your whole day
-          </p>
-        </Reveal>
-
-        <Reveal delay={0.15}>
-          <div className="mx-auto mt-9 max-w-[760px]">
-            <Waitlist id="waitlist" />
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Button href={webAppUrl ?? "/waitlist"} className="px-7 py-3.5">
+              {webAppUrl ? "Open web app" : "Get V1 free"}
+            </Button>
+            <Button href={webAppUrl ? "/download" : "#features"} variant="secondary">
+              {webAppUrl ? "Get the desktop app" : "See how it works"}
+            </Button>
           </div>
-        </Reveal>
-
-        <Reveal delay={0.2}>
-          <div className="mt-10 sm:mt-16">
-            <AppMockup />
-          </div>
-        </Reveal>
+        </Container>
+        <HeroShowcase />
       </header>
 
       {/* ───────── STATS ───────── */}
@@ -355,24 +347,24 @@ export default function Home() {
       {/* ───────── FINAL CTA ───────── */}
       <Container>
         <Reveal>
-          <div className="dotgrid relative my-14 overflow-hidden rounded-tile border border-line bg-surface px-5 py-14 text-center shadow-soft sm:my-20 sm:px-6 sm:py-20">
-            <div className="mb-5 flex justify-center">
-              {/* <Eyebrow>Q3 2026</Eyebrow> */}
-            </div>
-            <h2 className="text-[clamp(30px,5vw,52px)] font-semibold leading-tight tracking-[-0.03em] text-ink">
-              Stop switching apps.
-              <br />
-              Start shipping.
-            </h2>
-            <p className="mx-auto mt-4 max-w-[520px] text-[18px] text-ink-muted">
-              Join the waitlist and be first to turn your desktop into a focus
-              machine.
-            </p>
-            <p className="mt-4 font-hand text-[20px] text-ink-faint">
-              made for people who'd rather be making things
-            </p>
-            <div className="mx-auto mt-8 max-w-[760px]">
-              <Waitlist />
+          <div id="waitlist" className="dotgrid relative my-14 overflow-hidden rounded-tile border border-line bg-surface px-5 py-14 text-center shadow-lift sm:my-20 sm:px-8 sm:py-20">
+            <div className="aurora pointer-events-none absolute inset-x-0 top-0 h-full opacity-70" />
+            <div className="relative mx-auto max-w-[720px]">
+              <h2 className="mt-4 font-heading text-[clamp(32px,5vw,54px)] font-semibold leading-tight tracking-[-0.035em] text-ink">
+                {webAppUrl ? "Start planning your day." : "Your first version is on us."}
+              </h2>
+              {webAppUrl ? (
+                <Button href={webAppUrl} className="mt-7">Open web app</Button>
+              ) : (
+                <>
+                  <p className="mx-auto mt-4 max-w-[520px] text-[17px] leading-relaxed text-ink-muted">
+                    Enter your email and we will send your V1 access when it is ready. No card and no trial.
+                  </p>
+                  <div className="mx-auto mt-8 rounded-tile border border-line bg-paper/80 p-4 shadow-soft sm:p-6">
+                    <Waitlist />
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </Reveal>

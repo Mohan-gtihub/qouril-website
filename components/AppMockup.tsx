@@ -1,290 +1,270 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
 import {
-  IconHome,
-  IconBoard,
-  IconFolders,
-  IconChart,
-  IconPhone,
-  IconCanvas,
-  IconSettings,
-  IconCheck,
-  IconPlay,
+  IconBoard, IconCanvas, IconChart, IconCheck, IconClock,
+  IconFolders, IconHome, IconPlay, IconSettings,
 } from "./icons";
 
-// Small subtask/checklist glyph (matches the real app's ListTodo icon).
-function IconList({ className }: { className?: string }) {
+function CalendarIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 5h2M3 12h2M3 19h2M9 5h12M9 12h12M9 19h12" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18M8 15h2m4 0h2" />
     </svg>
   );
 }
 
-type Task = {
-  id: string;
-  title: string;
-  est?: string; // estimated time, e.g. "45m" / "2h" / "unlimited"
-  done_time?: string; // actual time when completed
-  sub?: [number, number]; // [done, total] subtasks
-  active?: boolean;
-};
+type View = "Planner" | "Calendar" | "Reports";
 
-// Quoril accent palette
-const FOCUS = "#2B6BF5";
-const BREAK = "#F5A623";
-const WELLBEING = "#10C49A";
-const SLATE = "#3D3D3D";
+const views = [
+  { name: "Planner", Icon: IconBoard },
+  { name: "Calendar", Icon: CalendarIcon },
+  { name: "Reports", Icon: IconChart },
+] satisfies { name: View; Icon: typeof IconBoard }[];
 
-const COLS: { name: string; dot: string; tasks: Task[] }[] = [
-  {
-    name: "Backlog",
-    dot: SLATE,
-    tasks: [
-      { id: "b1", title: "Research auth providers", est: "45m" },
-      { id: "b2", title: "Sketch onboarding flow", est: "30m" },
-    ],
-  },
-  {
-    name: "This Week",
-    dot: FOCUS,
-    tasks: [
-      { id: "w1", title: "Wire up sync engine", est: "2h" },
-      { id: "w2", title: "Review PR #214", est: "20m" },
-    ],
-  },
-  {
-    name: "Today",
-    dot: BREAK,
-    tasks: [
-      { id: "t1", title: "Write launch post", est: "25m", active: true },
-      { id: "t2", title: "Fix heatmap tooltip", est: "40m", sub: [1, 3] },
-    ],
-  },
-  {
-    name: "Done",
-    dot: WELLBEING,
-    tasks: [
-      { id: "d1", title: "Ship onboarding", done_time: "38m" },
-      { id: "d2", title: "Update README", done_time: "12m" },
-    ],
-  },
+const navigation = [
+  { name: "Home", Icon: IconHome },
+  views[0],
+  views[1],
+  { name: "Workspaces", Icon: IconFolders },
+  { name: "Insights", Icon: IconClock },
+  views[2],
+  { name: "Canvas", Icon: IconCanvas },
 ];
 
-const NAV = [
-  { label: "Home", Icon: IconHome },
-  { label: "Planner", Icon: IconBoard, active: true },
-  { label: "Workspaces", Icon: IconFolders },
-  { label: "Reports", Icon: IconChart },
-  { label: "Screen Time", Icon: IconPhone },
-  { label: "Canvas", Icon: IconCanvas },
+const lanes = [
+  { name: "Backlog", Icon: IconFolders, estimate: "1h 20m", tasks: [
+    ["Outline the next newsletter", "35m"],
+    ["Collect competitor examples", "45m"],
+  ] },
+  { name: "This Week", Icon: CalendarIcon, estimate: "1h 45m", tasks: [
+    ["Edit the walkthrough", "1h"],
+    ["Prepare release notes", "45m"],
+  ] },
+  { name: "Today", Icon: IconClock, estimate: "1h 35m", tasks: [
+    ["Review launch videos", "45m"],
+    ["Send final homepage copy", "30m"],
+    ["Collect beta feedback", "20m"],
+  ] },
+  { name: "Done", Icon: IconCheck, tasks: [
+    ["Approve type scale", "24m"],
+    ["Check mobile layout", "31m"],
+  ] },
 ];
 
-// real app workspace accent colors
-const WORKSPACES = [
-  { name: "Product", color: FOCUS },
-  { name: "Personal", color: BREAK },
-  { name: "Side Project", color: WELLBEING },
-];
-
-export default function AppMockup() {
-  const [seconds, setSeconds] = useState(12 * 60 + 4);
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(t);
-  }, []);
-
-  const timer =
-    String(Math.floor(seconds / 60)).padStart(2, "0") +
-    ":" +
-    String(seconds % 60).padStart(2, "0");
-
+function PlannerPreview() {
   return (
-    <div className="relative mx-auto max-w-[1080px] overflow-hidden rounded-[22px] border border-line bg-surface shadow-lift">
-      {/* title bar */}
-      <div className="flex items-center gap-2 border-b border-line bg-sunken px-4 py-3">
-        <span className="h-3 w-3 rounded-full bg-[#ec6a5e]" />
-        <span className="h-3 w-3 rounded-full bg-[#f4be4f]" />
-        <span className="h-3 w-3 rounded-full bg-[#61c554]" />
-        <span className="ml-3 text-[12.5px] font-medium text-ink-faint">
-          Quoril — Planner
-        </span>
-        <div className="ml-auto flex items-center gap-2 rounded-pill border border-line bg-surface px-2.5 py-1 text-[11px] text-ink-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-state-success animate-pulse2" />
-          Synced
+    <>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <h2 className="grow text-xl font-semibold tracking-tight text-ink">Planner</h2>
+        <span className="rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs text-ink-muted">All tasks</span>
+        <span className="rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs text-ink-muted">Nov 13, 2026</span>
+      </div>
+      <div className="grid items-stretch gap-2.5 grid-cols-2 lg:grid-cols-4">
+        {lanes.map(({ name, Icon, estimate, tasks }) => {
+          const today = name === "Today";
+          const done = name === "Done";
+          return (
+            <section key={name} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-sunken/50">
+              <div className="border-b border-line px-2.5 pt-2.5">
+                <div className="flex min-h-7 items-center gap-1.5">
+                  <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md ${today ? "bg-accent text-white" : "bg-surface text-ink-muted"}`}>
+                    <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+                  </span>
+                  <h3 className="min-w-0 grow text-xs font-semibold text-ink">{name}</h3>
+                  <span className="rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-ink-muted">{tasks.length}</span>
+                </div>
+                <div className="flex min-h-7 items-center justify-between gap-1 text-[10px] tabular-nums text-ink-muted">
+                  {today && <span>2/5 complete</span>}
+                  {estimate && <span className="ml-auto whitespace-nowrap">{estimate}</span>}
+                </div>
+                {today ? (
+                  <div className="mb-2 h-1 overflow-hidden rounded-full bg-surface">
+                    <div className="h-full w-2/5 rounded-full bg-accent" />
+                  </div>
+                ) : <div className="h-3" aria-hidden="true" />}
+              </div>
+              <ul className="space-y-2 p-2">
+                {tasks.map(([title, time]) => (
+                  <li key={title} className="flex min-h-[61px] gap-2 rounded-lg border border-line bg-surface px-2 py-2 shadow-soft">
+                    <span aria-hidden="true" className={`mt-0.5 grid h-3 w-3 shrink-0 place-items-center rounded-[4px] border ${done ? "border-state-success bg-state-success text-white" : "border-line-strong"}`}>
+                      {done && <IconCheck className="h-2.5 w-2.5" />}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="break-words text-[11px] font-medium leading-[1.3] text-ink">{title}</p>
+                      <p className="mt-1 text-[10px] tabular-nums text-ink-muted">{time}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {today && (
+                <div className="mt-auto px-2 pb-2">
+                  <p className="flex items-center justify-center gap-1 rounded-md bg-accent px-1 py-1.5 text-center text-[10px] font-semibold text-white">
+                    <IconPlay aria-hidden="true" className="h-2.5 w-2.5 shrink-0" />
+                    Focus on next task
+                  </p>
+                </div>
+              )}
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+const week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const blocks = [
+  { title: "Review launch videos", time: "9:00–9:45 AM", palette: "border-focus/30 bg-focus/10" },
+  { title: "Send final homepage copy", time: "11:00–11:30 AM", palette: "border-break/35 bg-break/10" },
+  { title: "Collect beta feedback", time: "2:00–2:20 PM", palette: "border-wellbeing/30 bg-wellbeing/10" },
+];
+
+function CalendarPreview() {
+  return (
+    <>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Calendar</h2>
+          <p className="mt-0.5 text-xs text-ink-muted">Friday, November 13, 2026</p>
+        </div>
+        <span className="rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs text-ink-muted">November 2026</span>
+      </div>
+      <ol aria-label="November 9 to 15" className="grid grid-cols-7 gap-1 rounded-xl border border-line bg-surface p-1">
+        {week.map((label, index) => (
+          <li key={label} className={`grid min-w-0 place-items-center rounded-lg py-1.5 text-[10px] leading-snug ${index === 4 ? "bg-accent text-white" : "text-ink-muted"}`}>
+            {label}
+            <span className="mt-0.5 text-xs font-semibold tabular-nums">{index + 9}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-3 rounded-xl border border-line bg-surface">
+        <div className="flex gap-1.5 border-b border-line px-3 py-2 text-xs">
+          <span className="px-2 py-1 text-ink-muted">Timeline</span>
+          <span className="rounded-md bg-sunken px-2 py-1 font-semibold text-ink">Agenda</span>
+        </div>
+        <ol className="space-y-2 px-2 pb-2 pt-2 sm:px-3">
+          {blocks.map(block => (
+            <li key={block.title} className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border px-3 py-2.5 ${block.palette}`}>
+              <span className="text-xs font-semibold text-ink">{block.title}</span>
+              <span className="text-[11px] tabular-nums text-ink-muted">{block.time}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </>
+  );
+}
+
+const metrics = [
+  { title: "Focus time", value: "9 hr 20 min", note: "7 of 7 days with focus", Icon: IconClock },
+  { title: "Tasks completed", value: "16", note: "Latest · Check mobile layout", Icon: IconCheck },
+  { title: "Active screen time", value: "21 hr 40 min", note: "Tracked app use, excluding idle time", Icon: IconChart },
+];
+
+const focusDays = [
+  ["Sat", 75], ["Sun", 105], ["Mon", 55], ["Tue", 110], ["Wed", 80], ["Thu", 35], ["Fri", 100],
+] as const;
+
+function ReportsPreview() {
+  return (
+    <>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight text-ink">Reports</h2>
+          <p className="mt-0.5 text-xs text-ink-muted">Nov 7 – Nov 13, 2026</p>
+        </div>
+        <div className="flex gap-1 rounded-lg border border-line bg-surface p-1 text-[11px]">
+          <span className="px-2 py-1 text-ink-muted">Day</span>
+          <span className="rounded-md bg-accent px-2 py-1 font-semibold text-white">7 days</span>
+          <span className="px-2 py-1 text-ink-muted">30 days</span>
         </div>
       </div>
-
-      <div className="grid min-h-[460px] grid-cols-1 sm:grid-cols-[224px_1fr]">
-        {/* sidebar */}
-        <aside className="hidden flex-col border-r border-line bg-paper p-3 sm:flex">
-          {/* brand */}
-          <div className="flex items-center gap-2.5 px-1.5 pb-3 pt-1">
-            <span className="grid h-[26px] w-[26px] place-items-center rounded-[8px] bg-ink text-[14px] font-bold text-paper">
-              Q
-            </span>
-            <span className="text-[15px] font-bold tracking-[-0.01em] text-ink">
-              Quoril<span className="text-ink-faint">.</span>
-            </span>
+      <dl className="grid gap-2 sm:grid-cols-3">
+        {metrics.map(({ title, value, note, Icon }, index) => (
+          <div key={title} className={`min-w-0 rounded-xl border bg-surface p-2.5 sm:p-3 ${index === 0 ? "border-accent/45" : "border-line"}`}>
+            <dt className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
+              <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-accent" />
+              {title}
+            </dt>
+            <dd className="mt-1 text-[clamp(17px,2.2vw,23px)] font-semibold leading-tight tracking-tight tabular-nums text-ink">{value}</dd>
+            <dd className="mt-1 text-[10px] leading-tight text-ink-muted">{note}</dd>
           </div>
-
-          {/* user row */}
-          <div className="mb-2 flex items-center gap-2 rounded-[11px] px-1.5 py-1.5">
-            <span className="grid h-5 w-5 place-items-center rounded-[6px] bg-ink text-[10px] font-semibold text-paper">
-              M
-            </span>
-            <span className="text-[13px] font-semibold text-ink">Erik</span>
-            <svg className="ml-auto h-3 w-3 text-ink-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            {NAV.map(({ label, Icon, active }) => (
-              <div
-                key={label}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-[11px] px-3 py-2 text-[13px] font-medium transition ${
-                  active
-                    ? "bg-ink text-paper"
-                    : "text-ink-muted hover:bg-sunken hover:text-ink"
-                }`}
-              >
-                <Icon className="h-[16px] w-[16px]" />
-                {label}
+        ))}
+      </dl>
+      <section className="mt-3 rounded-xl border border-line bg-surface p-3" aria-label="Focus trend">
+        <h3 className="text-xs font-semibold text-ink">Focus trend</h3>
+        <div className="mt-3 grid grid-cols-7 gap-2 text-center" aria-hidden="true">
+          {focusDays.map(([day, minutes]) => (
+            <div key={day}>
+              <div className="flex h-20 items-end justify-center border-b border-line sm:h-24">
+                <span className="w-full max-w-10 rounded-t-md bg-accent/75" style={{ height: `${minutes / 110 * 100}%` }} />
               </div>
-            ))}
-          </div>
-
-          <div className="mb-1.5 mt-4 px-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-ink-faint">
-            Workspaces
-          </div>
-          <div className="flex flex-col gap-0.5">
-            {WORKSPACES.map((w) => (
-              <div
-                key={w.name}
-                className="flex cursor-pointer items-center gap-2.5 rounded-[11px] px-3 py-1.5 text-[13px] font-medium text-ink-muted transition hover:bg-sunken hover:text-ink"
-              >
-                <span className="h-2 w-2 rounded-[3px]" style={{ background: w.color }} />
-                {w.name}
-              </div>
-            ))}
-          </div>
-
-          {/* settings footer */}
-          <div className="mt-auto border-t border-line pt-2">
-            <div className="flex cursor-pointer items-center gap-2.5 rounded-[11px] px-3 py-2 text-[13px] font-medium text-ink-muted transition hover:bg-sunken hover:text-ink">
-              <IconSettings className="h-[16px] w-[16px]" />
-              Settings
+              <p className="mt-1.5 text-[10px] text-ink-muted">{day}</p>
             </div>
+          ))}
+        </div>
+        <ul className="sr-only">
+          {focusDays.map(([day, minutes]) => <li key={day}>{day}, {minutes} minutes</li>)}
+        </ul>
+      </section>
+    </>
+  );
+}
+
+export default function AppMockup() {
+  const [view, setView] = useState<View>("Planner");
+  return (
+    <div>
+      <div role="group" aria-label="Product preview" className="mx-auto mb-4 flex w-fit max-w-full flex-wrap justify-center gap-0.5 rounded-xl border border-line bg-surface p-1 shadow-soft">
+        {views.map(({ name, Icon }) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={view === name}
+            aria-controls="quoril-preview"
+            onClick={() => setView(name)}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-4 ${view === name ? "bg-ink text-paper" : "text-ink-muted hover:bg-sunken hover:text-ink"}`}
+          >
+            <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="overflow-hidden rounded-[20px] border border-line-strong bg-paper text-left shadow-lift">
+        <div aria-hidden="true" className="flex items-center gap-2 border-b border-line bg-surface px-3 py-2.5 sm:px-4">
+          <span className="grid h-5 w-5 place-items-center rounded-md bg-ink text-[11px] font-bold text-paper">Q</span>
+          <span className="text-[11px] font-medium text-ink-muted">Quoril · {view}</span>
+          <div className="ml-auto flex items-center gap-4 text-ink-muted">
+            <span className="h-px w-2.5 bg-current" />
+            <span className="h-2 w-2 rounded-[1px] border border-current" />
+            <svg className="h-2.5 w-2.5" viewBox="0 0 12 12" stroke="currentColor" fill="none"><path d="m2 2 8 8m0-8-8 8" /></svg>
           </div>
-        </aside>
-
-        {/* board */}
-        <main className="overflow-hidden bg-paper p-4 sm:p-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {COLS.map((col) => (
-              <div key={col.name} className="rounded-[16px] bg-sunken/40 p-2">
-                <div className="mb-2.5 flex items-center gap-2 px-1 pt-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">
-                  <span className="h-2 w-2 rounded-full" style={{ background: col.dot }} />
-                  {col.name}
-                  <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-pill bg-surface px-1 text-[11px] font-semibold text-ink-faint shadow-ring">
-                    {col.tasks.length}
-                  </span>
-                </div>
-
-                {col.tasks.map((task) => {
-                  const isDone = col.name === "Done" || checked[task.id];
-                  const isActive = !!task.active && !isDone;
-                  return (
-                    <motion.div
-                      key={task.id}
-                      layout
-                      whileHover={{ y: -1 }}
-                      className={`group mb-2 cursor-grab rounded-[12px] border p-3 transition ${
-                        isDone
-                          ? "border-line bg-sunken/50 opacity-60"
-                          : isActive
-                          ? "border-[#2B6BF5]/40 bg-surface shadow-soft"
-                          : "border-line bg-surface shadow-soft hover:border-line-strong"
-                      }`}
-                    >
-                      {/* row 1 — checkbox + title */}
-                      <div className="flex items-start gap-2.5">
-                        <button
-                          onClick={() =>
-                            setChecked((c) => ({ ...c, [task.id]: !c[task.id] }))
-                          }
-                          className={`mt-px grid h-[15px] w-[15px] flex-shrink-0 place-items-center rounded-[5px] border transition ${
-                            isDone
-                              ? "border-[#10C49A] bg-[#10C49A] text-white"
-                              : "border-line-strong hover:border-[#2B6BF5]"
-                          }`}
-                          aria-label="Toggle complete"
-                        >
-                          <AnimatePresence>
-                            {isDone && (
-                              <motion.span
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                              >
-                                <IconCheck className="h-2.5 w-2.5" strokeWidth={3} />
-                              </motion.span>
-                            )}
-                          </AnimatePresence>
-                        </button>
-
-                        <span
-                          className={`text-[12px] font-semibold leading-snug text-ink ${
-                            isDone ? "text-ink-faint line-through" : ""
-                          }`}
-                        >
-                          {task.title}
-                        </span>
-                      </div>
-
-                      {/* row 2 — meta left, timer/start right */}
-                      <div className="mt-2.5 flex items-center justify-between pl-[25px]">
-                        <div className="flex items-center gap-3 text-[10.5px] font-semibold text-ink-faint">
-                          {isDone ? (
-                            <span className="lowercase">{task.done_time}</span>
-                          ) : (
-                            <>
-                              {task.est && <span className="lowercase">{task.est}</span>}
-                              {task.sub && (
-                                <span className="inline-flex items-center gap-1">
-                                  <IconList className="h-3 w-3" />
-                                  {task.sub[0]}/{task.sub[1]}
-                                </span>
-                              )}
-                            </>
-                          )}
-                        </div>
-
-                        {!isDone && (
-                          <div className="flex items-center gap-1.5">
-                            {isActive ? (
-                              <span className="mono rounded-md bg-[#2B6BF5]/12 px-1.5 py-0.5 text-[10.5px] font-bold tracking-tight text-[#2B6BF5]">
-                                {timer}
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 rounded-pill bg-ink px-2.5 py-1 text-[10px] font-semibold text-paper opacity-0 transition group-hover:opacity-100">
-                                <IconPlay className="h-2.5 w-2.5" />
-                                Start
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </main>
+        </div>
+        <div className="grid grid-cols-1 sm:min-h-[435px] sm:grid-cols-[142px_minmax(0,1fr)] lg:grid-cols-[174px_minmax(0,1fr)]">
+          <aside aria-hidden="true" className="hidden min-w-0 flex-col border-r border-line bg-surface p-2.5 sm:flex">
+            <div className="mb-3 flex items-center gap-2 rounded-md px-2 py-1.5">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-sunken text-[11px] font-semibold text-ink">S</span>
+              <span className="truncate text-[11px] font-semibold text-ink">Studio workspace</span>
+            </div>
+            <ul className="space-y-1">
+              {navigation.map(({ name, Icon }) => (
+                <li key={name} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] font-medium ${view === name ? "bg-sunken font-semibold text-ink" : "text-ink-muted"}`}>
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  {name}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-auto flex items-center gap-2 border-t border-line px-2 pt-2 text-[11px] font-medium text-ink-muted">
+              <IconSettings className="h-3.5 w-3.5 shrink-0" />
+              Settings
+            </p>
+          </aside>
+          <section id="quoril-preview" aria-label={`${view} example`} className="min-w-0 bg-paper p-3 sm:p-4">
+            {view === "Planner" ? <PlannerPreview /> : view === "Calendar" ? <CalendarPreview /> : <ReportsPreview />}
+          </section>
+        </div>
       </div>
     </div>
   );
