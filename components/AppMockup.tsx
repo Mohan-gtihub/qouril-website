@@ -15,21 +15,19 @@ function CalendarIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-type View = "Planner" | "Calendar" | "Reports";
+type View = "Home" | "Planner" | "Calendar" | "Reports";
 
 const views = [
+  { name: "Home", Icon: IconHome },
   { name: "Planner", Icon: IconBoard },
   { name: "Calendar", Icon: CalendarIcon },
   { name: "Reports", Icon: IconChart },
 ] satisfies { name: View; Icon: typeof IconBoard }[];
 
 const navigation = [
-  { name: "Home", Icon: IconHome },
-  views[0],
-  views[1],
+  ...views,
   { name: "Workspaces", Icon: IconFolders },
   { name: "Insights", Icon: IconClock },
-  views[2],
   { name: "Canvas", Icon: IconCanvas },
 ];
 
@@ -158,9 +156,9 @@ function CalendarPreview() {
 }
 
 const metrics = [
-  { title: "Focus time", value: "9 hr 20 min", note: "7 of 7 days with focus", Icon: IconClock },
-  { title: "Tasks completed", value: "16", note: "Latest · Check mobile layout", Icon: IconCheck },
-  { title: "Active screen time", value: "21 hr 40 min", note: "Tracked app use, excluding idle time", Icon: IconChart },
+  { title: "Focus time", value: "9 hr 20 min", note: "7 of 7 days with focus", Icon: IconClock, color: "text-indigo-700" },
+  { title: "Tasks completed", value: "16", note: "Latest · Check mobile layout", Icon: IconCheck, color: "text-emerald-700" },
+  { title: "Active screen time", value: "21 hr 40 min", note: "Active desktop app use", Icon: IconChart, color: "text-violet-700" },
 ];
 
 const focusDays = [
@@ -182,13 +180,13 @@ function ReportsPreview() {
         </div>
       </div>
       <dl className="grid gap-2 sm:grid-cols-3">
-        {metrics.map(({ title, value, note, Icon }, index) => (
+        {metrics.map(({ title, value, note, Icon, color }, index) => (
           <div key={title} className={`min-w-0 rounded-xl border bg-surface p-2.5 sm:p-3 ${index === 0 ? "border-accent/45" : "border-line"}`}>
             <dt className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
-              <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-accent" />
+              <Icon aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 ${color}`} />
               {title}
             </dt>
-            <dd className="mt-1 text-[clamp(17px,2.2vw,23px)] font-semibold leading-tight tracking-tight tabular-nums text-ink">{value}</dd>
+            <dd className={`mt-1 text-[clamp(17px,2.2vw,23px)] font-semibold leading-tight tracking-tight tabular-nums ${color}`}>{value}</dd>
             <dd className="mt-1 text-[10px] leading-tight text-ink-muted">{note}</dd>
           </div>
         ))}
@@ -199,7 +197,7 @@ function ReportsPreview() {
           {focusDays.map(([day, minutes]) => (
             <div key={day}>
               <div className="flex h-20 items-end justify-center border-b border-line sm:h-24">
-                <span className="w-full max-w-10 rounded-t-md bg-accent/75" style={{ height: `${minutes / 110 * 100}%` }} />
+                <span className="w-full max-w-10 rounded-t-md bg-indigo-600" style={{ height: `${minutes / 110 * 100}%` }} />
               </div>
               <p className="mt-1.5 text-[10px] text-ink-muted">{day}</p>
             </div>
@@ -209,6 +207,37 @@ function ReportsPreview() {
           {focusDays.map(([day, minutes]) => <li key={day}>{day}, {minutes} minutes</li>)}
         </ul>
       </section>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <div className="rounded-xl bg-indigo-50 p-3"><h3 className="text-xs font-semibold text-indigo-900">Daily goal reached</h3><p className="mt-1 text-sm text-indigo-900">5 of 7 days</p></div>
+        <div className="rounded-xl bg-sky-50 p-3"><h3 className="text-xs font-semibold text-sky-900">Day with the most focus</h3><p className="mt-1 text-sm text-sky-900">Tuesday · 1 hr 50 min</p></div>
+      </div>
+    </>
+  );
+}
+
+function HomePreview() {
+  const measures = [
+    { label: "Focus today", value: "45 min", note: "90-minute daily goal", color: "bg-indigo-50 text-indigo-900" },
+    { label: "Completed today", value: "3", note: "2 still on today’s plan", color: "bg-emerald-50 text-emerald-900" },
+    { label: "Estimated work left", value: "1 hr 20 min", note: "1 task needs an estimate", color: "bg-sky-50 text-sky-900" },
+    { label: "Overdue", value: "1", note: "Open task due before today", color: "bg-amber-50 text-amber-900" },
+  ];
+  return (
+    <>
+      <h2 className="mb-3 text-xl font-semibold tracking-tight text-ink">Today’s work</h2>
+      <dl className="grid grid-cols-2 gap-2">
+        {measures.map(item => (
+          <div key={item.label} className={`rounded-xl p-3 ${item.color}`}>
+            <dt className="text-xs font-medium">{item.label}</dt>
+            <dd className="mt-1 text-lg font-semibold tracking-tight tabular-nums">{item.value}</dd>
+            <dd className="mt-1 text-[11px]">{item.note}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-3 rounded-xl border border-line bg-surface p-3">
+        <h3 className="text-xs font-semibold text-ink">Needs attention</h3>
+        <p className="mt-1.5 text-sm text-ink-muted">Review yesterday’s project handoff</p>
+      </div>
     </>
   );
 }
@@ -262,7 +291,7 @@ export default function AppMockup() {
             </p>
           </aside>
           <section id="quoril-preview" aria-label={`${view} example`} className="min-w-0 bg-paper p-3 sm:p-4">
-            {view === "Planner" ? <PlannerPreview /> : view === "Calendar" ? <CalendarPreview /> : <ReportsPreview />}
+            {view === "Home" ? <HomePreview /> : view === "Planner" ? <PlannerPreview /> : view === "Calendar" ? <CalendarPreview /> : <ReportsPreview />}
           </section>
         </div>
       </div>

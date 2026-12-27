@@ -10,15 +10,13 @@ import {
 import Reveal from "@/components/Reveal";
 import Waitlist from "@/components/Waitlist";
 import { IconCheck } from "@/components/icons";
+import { getWindowsDownload } from "@/lib/windows-download";
 
 export const metadata: Metadata = {
   title: "Download — Quoril for desktop",
   description:
-    "Download the Quoril Windows preview or open Quoril in your browser.",
+    "Download Quoril for Windows or open Quoril in your browser.",
 };
-
-const windowsInstaller =
-  "https://github.com/Mohan-gtihub/qouril-website/releases/download/windows-preview-1.1.11/Quoril-Setup-1.1.11-Workspace-Preview.exe";
 
 /* ── monochrome OS glyphs ─────────────────────────────────── */
 
@@ -58,7 +56,6 @@ const PLATFORMS = [
     glyph: <GlyphWindows />,
     file: ".exe installer",
     req: "Windows 10 / 11 · 64-bit",
-    href: windowsInstaller,
   },
   {
     name: "Linux",
@@ -99,7 +96,8 @@ const SPECS = [
   { k: "Permissions", v: "macOS Accessibility access for app tracking" },
 ];
 
-export default function DownloadPage() {
+export default async function DownloadPage() {
+  const windows = await getWindowsDownload();
   return (
     <>
       {/* ── Hero ───────────────────────────────────────────── */}
@@ -138,11 +136,11 @@ export default function DownloadPage() {
                     {p.req}
                   </p>
                   <div className="mt-auto pt-6">
-                    {p.href ? (
+                    {p.name === "Windows" ? (
                       <>
-                        <Button href={p.href}>Download Windows preview</Button>
+                        <Button href={windows.href}>{windows.preview ? "Download Windows preview" : "Download for Windows"}</Button>
                         <p className="mt-3 text-sm text-ink-muted">
-                          Version 1.1.11 · Unsigned installer
+                          Version {windows.version} · {windows.preview ? "Unsigned installer" : "Signed installer with automatic updates"}
                         </p>
                       </>
                     ) : (
