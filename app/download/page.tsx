@@ -151,6 +151,15 @@ export default async function DownloadPage() {
               </Reveal>
             ))}
           </div>
+          <details className="mt-6 rounded-xl border border-line bg-surface p-4 text-sm text-ink-muted">
+            <summary className="cursor-pointer font-semibold text-ink">Windows Google sign-in shows an egress quota error</summary>
+            <ol className="mt-3 list-decimal space-y-1.5 pl-5">
+              <li>Quit Quoril from the system tray and close any old Google sign-in tabs.</li>
+              <li>Run the Windows installer from this page. When setup finishes, open Quoril from the Start menu instead of reopening a saved installer or shortcut.</li>
+              <li>Choose Continue with Google to start a fresh sign-in.</li>
+            </ol>
+            <p className="mt-3">You can install over your current copy. Keep your local Quoril data.</p>
+          </details>
         </Container>
       </section>
 
